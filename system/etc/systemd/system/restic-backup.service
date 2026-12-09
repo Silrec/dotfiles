@@ -1,12 +1,40 @@
 [Unit]
 Description=restic backup of /etc and /home
+Documentation=man:restic(1)
+# Mount the automounted repo before the sandbox is built
 RequiresMountsFor=/mnt/backup
 
 [Service]
 Type=oneshot
 EnvironmentFile=/etc/restic/env
-ExecStart=/usr/bin/restic backup --exclude-caches --exclude-file=/etc/restic/excludes /etc /home
+Environment=RESTIC_CACHE_DIR=/var/cache/restic
+CacheDirectory=restic
+CacheDirectoryMode=0700
+
+ExecStart=/usr/bin/restic backup --exclude-caches --exclude-file=/etc/restic/excludes /etc /home /srv/ai
+# Runs only if the backup succeeded
 ExecStartPost=/usr/bin/restic forget --prune --keep-daily 7 --keep-weekly 4 --keep-monthly 12
-SuccessExitStatus=3
+
+# Stay out of the way of the desktop
 Nice=19
+CPUSchedulingPolicy=batch
 IOSchedulingClass=idle
+
+# Sandboxing: read everything, write only to the repo and cache
+ProtectSystem=strict
+ReadWritePaths=/mnt/backup
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX

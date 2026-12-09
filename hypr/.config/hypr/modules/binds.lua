@@ -170,7 +170,16 @@ bind(k("mouse_up"), hl.dsp.focus({ workspace = "e-1" }), "Previous workspace")
 bind(k("D"), hl.dsp.focus({ workspace = "emptym" }), "Go to an empty workspace")
 
 bind(k("S"), hl.dsp.workspace.toggle_special("scratchpad"), "Show / hide scratchpad")
-bind(k("SHIFT + S"), hl.dsp.window.move({ workspace = "special:scratchpad" }), "Send window to scratchpad")
+bind(
+	k("SHIFT + S"),
+	hl.dsp.window.move({ workspace = "special:scratchpad", follow = true }),
+	"Move window to scratchpad and follow"
+)
+bind(
+	k("ALT + S"),
+	hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }),
+	"Send window to scratchpad"
+)
 
 bind(k("CTRL + SHIFT + left"), hl.dsp.workspace.move({ monitor = "l" }), "Move workspace to left monitor")
 bind(k("CTRL + SHIFT + right"), hl.dsp.workspace.move({ monitor = "r" }), "Move workspace to right monitor")
